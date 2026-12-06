@@ -1,0 +1,10 @@
+
+node_modules/
+dist/
+.wrangler/
+
+data/
+.env
+.env.*
+!.env.example
+.playwright-mcp/

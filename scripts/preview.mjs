@@ -1,0 +1,5 @@
+import http from 'node:http';import{DatabaseSync}from'node:sqlite';import{readFileSync,readdirSync}from'node:fs';import{pathToFileURL}from'node:url';
+const db=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(p=>p.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
+const DB={prepare(query){return{bind(...args){return{async run(){return{meta:{changes:db.prepare(query).run(...args).changes}}},async first(){return db.prepare(query).get(...args)||null}}}}}};
+const worker=(await import(pathToFileURL(process.cwd()+'/dist/server/index.js'))).default;
+http.createServer(async(req,res)=>{try{let chunks=[];for await(const chunk of req)chunks.push(chunk);let body=Buffer.concat(chunks);let request=new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(body.length?{body}: {})});let response=await worker.fetch(request,{DB});res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()))}catch(e){console.error(e);res.writeHead(500);res.end('Preview failed')}}).listen(8765,'127.0.0.1',()=>console.log('Local: http://127.0.0.1:8765'));
