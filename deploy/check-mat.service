@@ -1,0 +1,26 @@
+[Unit]
+Description=Check Mat multiplication game
+After=network.target
+
+[Service]
+Type=simple
+User=kodwork-checkmat
+Group=kodwork-checkmat
+WorkingDirectory=/home/kodwork-checkmat/apps/check-mat
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3087
+Environment=PUBLIC_ORIGIN=https://checkmat.kodwork.tr
+Environment=DATABASE_PATH=/home/kodwork-checkmat/data/check-mat/game.sqlite
+ExecStart=/usr/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/kodwork-checkmat/data/check-mat
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

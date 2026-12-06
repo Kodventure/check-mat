@@ -2,7 +2,9 @@
 
 İki oyuncunun kendi telefonlarından aynı çarpım tablosu maçına katıldığı oyun.
 
-**Çalışan sürüm:** https://carpim-kapismasi-ikizler-261206.hcivelek.chatgpt.site
+**Oyun adresi:** https://checkmat.kodwork.tr
+
+**Alternatif Sites yayını:** https://carpim-kapismasi-ikizler-261206.hcivelek.chatgpt.site
 
 ## Oynama
 
@@ -16,6 +18,26 @@ Sunucunun ilk kabul ettiği geçerli cevap işlenir. Doğru cevap **+2**, yanlı
 1–10 tabloları karışık sorulur. Her cevaptan sonra doğru işlem 4,5 saniye büyük ve yeşil gösterilir. Yanlış bilinen işlemler üç başka sorudan sonra yeniden sorulur; maç sonunda kalan tekrarlar da tamamlanır. Sol yarı 1. oyuncuya, sağ yarı 2. oyuncuya aittir: doğru cevap yeşil, yanlış cevap 45° çizgili kırmızı kaplama gösterir.
 
 Maç odaları iki saat sonra kapanır. Aynı sekme yenilendiğinde oyuncu bağlantısı korunur. Sekmeyi kapatmak veya ana sayfaya dönmek oyuncu yerini başka bir kişiye devretmez; yeni bir maç açabilirsiniz.
+
+## Mevcut CloudPanel kurulumu
+
+- Alan adı: `checkmat.kodwork.tr`
+- Site kullanıcısı: `kodwork-checkmat`
+- Uygulama: `/home/kodwork-checkmat/apps/check-mat`
+- Kalıcı veritabanı: `/home/kodwork-checkmat/data/check-mat/game.sqlite`
+- Servis: `check-mat.service`
+- Yerel uygulama portu: `127.0.0.1:3087`
+- Nginx alan adı yapılandırması: `/etc/nginx/sites-enabled/checkmat.kodwork.tr.conf`
+
+CloudPanel HTTPS ve alan adını yönetir; Nginx uygulamaya vekillik eder. Uygulama systemd ile site kullanıcısı altında çalışır ve sunucu açılınca başlar. Servis örneği: `deploy/check-mat.service`. Sunucuda güncelleme (root):
+
+```sh
+runuser -u kodwork-checkmat -- sh -c 'cd /home/kodwork-checkmat/apps/check-mat && git pull --ff-only && node scripts/build.mjs'
+systemctl restart check-mat
+curl http://127.0.0.1:3087/healthz
+```
+
+Sunucu veritabanı yedeği için uygulama kullanıcısının erişebildiği ayrı bir yedek diziniyle SQLite çevrim içi backup yöntemini kullanın. Çalışan veritabanının yalnız `.sqlite` dosyasını kopyalamak WAL içindeki güncel kayıtları atlayabilir.
 
 ## Sunucuya kurulum (Docker)
 
